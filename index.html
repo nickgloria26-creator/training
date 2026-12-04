@@ -1403,6 +1403,7 @@ async function pullCoach(quiet){
     if(r.status!==200)return;const c=JSON.parse(await r.text());
     const isNew=!S.coach||S.coach.version!==c.version;S.coach=c;S.sync.lastPull=Date.now();
     if(isNew&&c.version&&S.coachApplied!==c.version){
+      if(c.templates)for(const[id,v]of Object.entries(c.templates))if(v&&v.kind)S.templates[id]=Object.assign({id},v);
       if(c.addSessions){const have=new Set(S.sessions.map(s=>s.id));for(const s of c.addSessions)if(s&&s.id&&!have.has(s.id))S.sessions.push(s)}
       if(c.planDays&&c.planDays.length===7)S.plan.days=c.planDays.map((d,i)=>Object.assign({time:(S.plan.days[i]||{}).time||'18:00'},d));
       if(c.clearOverrides)for(const k of c.clearOverrides)delete S.plan.overrides[k];
